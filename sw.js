@@ -1,4 +1,4 @@
-const CACHE = 'cmcopia-v1';
+const CACHE = 'cmdemo-v1';
 const INDEX = new URL('./index.html', self.location).href;
 const APP = ['./', './index.html', './manifest.json', './icono-192.png', './icono-512.png', './apple-touch-icon.png', './favicon-32.png'];
 const EXTERNOS = /(^|\.)fonts\.googleapis\.com$|(^|\.)fonts\.gstatic\.com$|(^|\.)cdn\.jsdelivr\.net$/;
@@ -40,7 +40,7 @@ self.addEventListener('sync', e => { if (e.tag === 'subir-ventas') e.waitUntil(s
 self.addEventListener('message', e => { if (e.data === 'subir') e.waitUntil(subir().catch(() => {})); });
 function bd() {
   return new Promise((ok, mal) => {
-    const q = indexedDB.open('cmcopia', 1);
+    const q = indexedDB.open('cmdemo', 1);
     q.onupgradeneeded = () => { q.result.createObjectStore('cola', { keyPath: 'id' }); q.result.createObjectStore('cfg'); };
     q.onsuccess = () => ok(q.result);
     q.onerror = () => mal(q.error);
