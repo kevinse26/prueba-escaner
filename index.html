@@ -1441,9 +1441,12 @@ function hojaProblema(l){
     const c = cuentas();
     const fila = (a, b, fuerte) => `<div style="display:flex;justify-content:space-between;gap:8px${fuerte ? ';font-weight:700;font-size:16px;border-top:1px solid currentColor;margin-top:4px;padding-top:4px' : ''}"><span>${a}</span><span class="num">${b}</span></div>`;
     const cls = c.saldo > 0 ? 'ok' : c.saldo < 0 ? 'brasa' : 'sol';
-    const lleg = [], sigue = [];
-    if (conYerbas()) pe.forEach((x, i) => { const n = cantIn(est[i].n); if (est[i].q === 'llego' && n > 0) { lleg.push(cant(Math.min(n, x.paquetes)) + ' ' + esc(corto(x.producto))); if (restoDe(i) && est[i].resto !== 'no') sigue.push(cant(restoDe(i)) + ' ' + esc(corto(x.producto))); } else if (est[i].q === 'espera') sigue.push(cant(x.paquetes) + ' ' + esc(corto(x.producto))); });
-    const info = (lleg.length ? `<div style="font-size:13.5px"><i class="ti ti-package-import"></i> Llegaron: <b>${conY(lleg)}</b></div>` : '') + (lleg.length && sigue.length ? `<div style="font-size:13.5px;margin-bottom:4px"><i class="ti ti-truck"></i> Siguen en camino: ${conY(sigue)}</div>` : lleg.length ? '<div style="margin-bottom:4px"></div>' : '');
+    const lleg = [], sigue = []; let vLl = 0, vSi = 0;
+    if (conYerbas()) pe.forEach((x, i) => { if (!(x.paquetes > 0)) return; const n = Math.min(cantIn(est[i].n) || 0, x.paquetes), vu = (Number(x.valor) || 0) / x.paquetes, nom = esc(corto(x.producto));
+      if (est[i].q === 'llego' && n > 0) { lleg.push(cant(n) + ' ' + nom); vLl += vu * n; if (restoDe(i) && est[i].resto !== 'no') { sigue.push(cant(restoDe(i)) + ' ' + nom); vSi += vu * restoDe(i); } }
+      else if (est[i].q === 'espera' || (est[i].q === 'llego' && !(n > 0))) { sigue.push(cant(x.paquetes) + ' ' + nom); vSi += vu * x.paquetes; }
+      else if (est[i].q === 'cambio' && n < x.paquetes) { sigue.push(cant(Math.round((x.paquetes - n) * 100) / 100) + ' ' + nom); vSi += vu * (x.paquetes - n); } });
+    const info = conYerbas() && pe.length ? fila('<i class="ti ti-package-import"></i> Llegó' + (lleg.length ? ': ' + conY(lleg) : ''), pesos(Math.round(vLl))) + fila('<i class="ti ti-truck"></i> Sigue en camino' + (sigue.length ? ': ' + conY(sigue) : ''), pesos(Math.round(vSi))) + '<div style="border-top:1px dashed currentColor;opacity:.4;margin:4px 0"></div>' : '';
     $('#pbSaldo').innerHTML = `<div class="aviso ${cls}" style="flex-direction:column;align-items:stretch;gap:2px">
       ${info}${conYerbas() ? fila('Lo que no llegó', pesos(c.V)) + fila('Lo que te trajeron', pesos(c.R)) : ''}${c.mas ? fila('Te cobró de más', pesos(c.mas)) : ''}${c.menos ? fila('Te cobró de menos', pesos(c.menos)) : ''}${num(pl.dev) ? fila('Ya te devolvió', pesos(-num(pl.dev))) : ''}${num(pl.aparte) ? fila('Ya le pagaste', pesos(-num(pl.aparte))) : ''}
       ${fila(c.saldo > 0 ? 'Te debe el proveedor' : c.saldo < 0 ? 'Diferencia a tu favor' : 'Quedan a mano', c.saldo ? pesos(Math.abs(c.saldo)) : '', true)}</div>`;
